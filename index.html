@@ -1141,7 +1141,7 @@ img,canvas,table{max-width:100%}
     <div class="footer-note">
         リンク先：<a href="https://www.njha.co.jp/dealers/" target="_blank" rel="noopener">NJH 販売店向け資料ページ</a>
     </div>
-    <div style="text-align:center;font-size:11px;color:#8a97a5;padding:2px 0 6px">NJHシステム v97</div>
+    <div style="text-align:center;font-size:11px;color:#8a97a5;padding:2px 0 6px">NJHシステム v98</div>
 </div>
 
 <!-- パーツ注文リスト -->
@@ -3182,6 +3182,14 @@ function cFname() {
             <div class="rp-dates">販売終了 ${r.s} ／ 修理期間満了 ${r.e}${left > 0 ? `（あと${left}ヶ月）` : left === 0 ? '（今月満了）' : ''}</div>
             <button type="button" class="rp-rec" data-rpidx="${i}">📋 この結果を顧客の修理記録へ入れる</button></div>`;
     }
+    function rpSetBrand(b) { rpBrand = b; cEl('rpBrands').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.b === b)); }
+    function rpAutoBrand() {
+        const raw = rpInput.value.trim();
+        if (!raw) return;
+        const terms = raw.split(/[\s　]+/).filter(Boolean).map(t => rpNorm(RP_ALIAS[t.toLowerCase()] || t));
+        const allHits = repairDB.filter(r => terms.every(t => rpNorm(r.n).includes(t)));
+        if (allHits.length) { const bs = [...new Set(allHits.map(r => r.b))]; if (bs.length === 1 && rpBrand !== bs[0]) rpSetBrand(bs[0]); }
+    }
     function rpSearch() {
         const raw = rpInput.value.trim();
         if (!raw) { rpResult.innerHTML = ''; return; }
@@ -3257,12 +3265,11 @@ function cFname() {
     cEl('rpBrands').addEventListener('click', e => {
         const b = e.target.closest('button[data-b]');
         if (!b) return;
-        rpBrand = b.dataset.b;
-        cEl('rpBrands').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+        rpSetBrand(b.dataset.b);
         rpSearch();
         rpShowSuggest();
     });
-    rpInput.addEventListener('input', rpSearch);
+    rpInput.addEventListener('input', () => { rpAutoBrand(); rpSearch(); });
     rpInput.addEventListener('input', rpShowSuggest);
     rpInput.addEventListener('keydown', e => { if (e.key === 'Enter') { rpHideSuggest(); rpInput.blur(); rpSearch(); } if (e.key === 'Escape') rpHideSuggest(); });
     rpSuggest.addEventListener('click', e => {
@@ -3270,6 +3277,7 @@ function cFname() {
         if (!b || !rpSugList[+b.dataset.rpsug]) return;
         rpInput.value = rpSugList[+b.dataset.rpsug].n;
         rpHideSuggest();
+        rpAutoBrand();
         rpSearch();
     });
     document.addEventListener('click', e => { if (!e.target.closest('.rp-input-wrap')) rpHideSuggest(); });

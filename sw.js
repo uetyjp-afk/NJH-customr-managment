@@ -1,5 +1,5 @@
 // Service Worker for NJH 業務アシスト
-const CACHE_NAME = 'njh-assist-v163';
+const CACHE_NAME = 'njh-assist-v164';
 const ASSETS = [
   './',
   './index.html',

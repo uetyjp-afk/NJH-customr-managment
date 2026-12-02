@@ -32,6 +32,8 @@ input[type=text],input[type=tel],input[type=email],input[type=date],input[type=n
 .chips label{position:relative}.chips input{position:absolute;opacity:0}
 .chips span{display:inline-block;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:14px}
 .chips input:checked+span{background:var(--g);color:#fff;border-color:var(--g)}
+.chips span.selmark{display:none;padding:7px 9px;margin-left:4px;font-size:12px;font-weight:700;color:var(--g);background:#fff;border:1.5px solid var(--g)}
+.chips input:checked~span.selmark{display:inline-block}
 .chips input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 .chips input:disabled+span{opacity:.35;cursor:not-allowed}
 .ear{border-left:4px solid var(--r);padding-left:10px;margin-top:10px}.ear.l{border-color:var(--b)}
@@ -98,7 +100,7 @@ header h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @keyframes moldBlink{0%,100%{opacity:1}50%{opacity:.4}}
 .moldBack{display:block;width:100%;margin:8px 0;padding:11px 12px;border:2px solid #1d4e89;border-radius:10px;background:#fff;color:#1d4e89;font-size:15px;font-weight:700;cursor:pointer}
 </style></head><body>
-<header><button class="back" id="back" hidden>‹ 戻る</button><h1 id="ttl">NJH 補聴器 ご注文書 作成</h1><nav class="hnav"><button type="button" id="topNew" style="border:0;color:#fff;background:#a5813f;border-radius:14px;padding:6px 9px;font-size:12px;white-space:nowrap">＋ 新規注文（最初から）</button><a href="../index.html" style="background:#0a4630;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">🏠 ホームに戻る</a><a href="../customer.html" onclick="try{var c=new URLSearchParams(location.search).get('cid')||(typeof PRE!=='undefined'&&PRE?PRE.cid:null);if(c)localStorage.setItem('njh_open_cust',JSON.stringify({id:c,tab:'o'}))}catch(e){}" style="background:#0e6b47;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap;margin-left:8px">💾 顧客管理へ移動</a><a href="../index.html#cart" id="navParts">🔩 パーツ注文</a><a href="../index.html#repair">🔧 修理可否</a><span style="font-size:11px;opacity:.7;margin-left:8px">v75</span></nav></header>
+<header><button class="back" id="back" hidden>‹ 戻る</button><h1 id="ttl">NJH 補聴器 ご注文書 作成</h1><nav class="hnav"><button type="button" id="topNew" style="border:0;color:#fff;background:#a5813f;border-radius:14px;padding:6px 9px;font-size:12px;white-space:nowrap">＋ 新規注文（最初から）</button><a href="../index.html" style="background:#0a4630;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">🏠 ホームに戻る</a><a href="../customer.html" onclick="try{var c=new URLSearchParams(location.search).get('cid')||(typeof PRE!=='undefined'&&PRE?PRE.cid:null);if(c)localStorage.setItem('njh_open_cust',JSON.stringify({id:c,tab:'o'}))}catch(e){}" style="background:#0e6b47;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap;margin-left:8px">💾 顧客管理へ移動</a><a href="../index.html#cart" id="navParts">🔩 パーツ注文</a><a href="../index.html#repair">🔧 修理可否</a><span style="font-size:11px;opacity:.7;margin-left:8px">v76</span></nav></header>
 <main>
 <section id="v1"><p class="note" style="text-align:center;margin-top:20px">メーカーを選んでください</p><div class="tiles" id="tiles"></div></section>
 <section id="v2" hidden><div class="list" id="list"></div></section>
@@ -234,7 +236,7 @@ function buildGroups(){const el=$('groups');el.innerHTML='';
   else fs.appendChild(mk(g.id,g.t==='multi'));
   el.appendChild(fs)});
  el.querySelectorAll('.chips').forEach(c=>{const id=c.dataset.id,multi=c.dataset.multi==='1';const gid=id.replace(/[RL]$/,'');const g=FM.groups.find(x=>x.id===id||(x.t==='ear'&&x.id+'R'===id)||(x.t==='ear'&&x.id+'L'===id));
-  g.items.forEach(i=>{const lb=document.createElement('label');lb.innerHTML=`<input type="${multi?'checkbox':'radio'}" name="${id}" value="${i.k}"><span>${i.l}</span>`;const inp=lb.firstChild;if(i.dis){inp.disabled=true;inp.dataset.dis='1';lb.style.opacity=.45;lb.querySelector('span').textContent=i.l+'（販売終了）'}
+  g.items.forEach(i=>{const lb=document.createElement('label');lb.innerHTML=`<input type="${multi?'checkbox':'radio'}" name="${id}" value="${i.k}"><span>${i.l}</span><span class="selmark">✔ 選択済み</span>`;const inp=lb.firstChild;if(i.dis){inp.disabled=true;inp.dataset.dis='1';lb.style.opacity=.45;lb.querySelector('span').textContent=i.l+'（販売終了）'}
    inp.onchange=()=>{const pv=ST[id];ST[id]=multi?sel(c):inp.value;if(multi&&g.msel&&ST[id].length>g.msel){ST[id]=Array.isArray(pv)?pv.slice():(pv?[pv]:[]);toast('片耳につき'+g.msel+'種類までです');refresh()}upd();const ns=multi?(Array.isArray(ST[id])&&ST[id].includes(i.k)):ST[id]===i.k;if(ns)flashPt(markPts(g,id,i))};
    inp.onclick=()=>{if(!multi&&ST[id]===i.k&&inp.dataset.on){inp.checked=false;ST[id]='';inp.dataset.on='';upd()}else{c.querySelectorAll('input').forEach(x=>x.dataset.on='');inp.dataset.on='1'}setTimeout(()=>{try{syncChip(c,id,multi)}catch(e){}},0)};c.appendChild(lb)})})}
 function refresh(){document.querySelectorAll('#groups .chips').forEach(c=>{const id=c.dataset.id,multi=c.dataset.multi==='1',v=ST[id];c.querySelectorAll('input').forEach(i=>{i.checked=multi?(Array.isArray(v)?v:(v?[v]:[])).includes(i.value):v===i.value;i.dataset.on=i.checked?'1':''})});
@@ -295,7 +297,7 @@ function openForm(f){
   }
   FM=f;ST={};ls.set('njh_ha_current_form_v1',f.id);try{dbBtnLabel()}catch(e){}FM.groups.forEach(g=>{if(g.t==='ear'&&/レシーバー/.test(g.title)){g.req=1;if(g.items.length===1)g.auto=g.items[0].k}});const c=BR[f.brand];document.documentElement.style.setProperty('--g',c[2]);$('ttl').textContent=f.name;
   buildGroups();$('gender').innerHTML='';
-  ['男','女'].forEach(v=>{const lb=document.createElement('label');lb.innerHTML=`<input type="radio" name="gender" value="${v}"><span>${v}</span>`;const i=lb.firstChild;i.onchange=()=>{ST.gender=v;saveHaDraft();upd();flashPt([FM.h[v]])};i.onclick=()=>{if(ST.gender===v&&i.dataset.on){i.checked=false;ST.gender='';i.dataset.on='';saveHaDraft();upd()}else{i.dataset.on='1'}};$('gender').appendChild(lb)});
+  ['男','女'].forEach(v=>{const lb=document.createElement('label');lb.innerHTML=`<input type="radio" name="gender" value="${v}"><span>${v}</span><span class="selmark">✔ 選択済み</span>`;const i=lb.firstChild;i.onchange=()=>{ST.gender=v;saveHaDraft();upd();flashPt([FM.h[v]])};i.onclick=()=>{if(ST.gender===v&&i.dataset.on){i.checked=false;ST.gender='';i.dataset.on='';saveHaDraft();upd()}else{i.dataset.on='1'}};$('gender').appendChild(lb)});
   ['kana','name','age','note','wishDate'].forEach(k=>$(k).value='');
   if(!$('orderDate').value)$('orderDate').value=today();
   $('note').parentElement.hidden=!f.h.note;$('wishDate').closest('div').style.display=f.h.wd?'':'none';

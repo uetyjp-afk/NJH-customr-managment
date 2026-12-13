@@ -20,6 +20,7 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 .list{display:grid;gap:10px;max-width:760px;margin:12px auto}
 .item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--g);border-radius:10px;padding:14px 16px;cursor:pointer;font:inherit;color:var(--ink);text-align:left;width:100%}
 .item b{font-size:17px;display:block}.item small{color:var(--sub)}.item em{font-style:normal;font-size:12px;color:var(--sub);white-space:nowrap}
+.draft-badge{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:#7a5b00;background:#ffefc2;border:1px solid #e3c878;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
 .wrap{display:grid;gap:16px}
 @media(min-width:960px){.wrap{grid-template-columns:minmax(380px,520px) 1fr;align-items:start}.pv{position:sticky;top:12px}}
 fieldset{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 12px;padding:12px 14px}
@@ -102,7 +103,7 @@ header h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @keyframes moldBlink{0%,100%{opacity:1}50%{opacity:.4}}
 .moldBack{display:block;width:100%;margin:8px 0;padding:11px 12px;border:2px solid #1d4e89;border-radius:10px;background:#fff;color:#1d4e89;font-size:15px;font-weight:700;cursor:pointer}
 </style></head><body>
-<header><button class="back" id="back" hidden>‹ 戻る</button><h1 id="ttl">NJH 補聴器 ご注文書 作成</h1><nav class="hnav"><button type="button" id="topNew" style="border:0;color:#fff;background:#a5813f;border-radius:14px;padding:6px 9px;font-size:12px;white-space:nowrap">＋ 新規注文（最初から）</button><a href="../index.html" style="background:#0a4630;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">🏠 ホームに戻る</a><a href="../customer.html" onclick="try{var c=new URLSearchParams(location.search).get('cid')||(typeof PRE!=='undefined'&&PRE?PRE.cid:null);if(c)localStorage.setItem('njh_open_cust',JSON.stringify({id:c,tab:'o'}))}catch(e){}" style="background:#0e6b47;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap;margin-left:8px">💾 顧客管理へ移動</a><a href="../index.html#cart" id="navParts">🔩 パーツ注文</a><a href="../index.html#repair">🔧 修理可否</a><span style="font-size:11px;opacity:.7;margin-left:8px">v80</span></nav></header>
+<header><button class="back" id="back" hidden>‹ 戻る</button><h1 id="ttl">NJH 補聴器 ご注文書 作成</h1><nav class="hnav"><button type="button" id="topNew" style="border:0;color:#fff;background:#a5813f;border-radius:14px;padding:6px 9px;font-size:12px;white-space:nowrap">＋ 新規注文（最初から）</button><a href="../index.html" style="background:#0a4630;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">🏠 ホームに戻る</a><a href="../customer.html" onclick="try{var c=new URLSearchParams(location.search).get('cid')||(typeof PRE!=='undefined'&&PRE?PRE.cid:null);if(c)localStorage.setItem('njh_open_cust',JSON.stringify({id:c,tab:'o'}))}catch(e){}" style="background:#0e6b47;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap;margin-left:8px">💾 顧客管理へ移動</a><a href="../index.html#cart" id="navParts">🔩 パーツ注文</a><a href="../index.html#repair">🔧 修理可否</a><span style="font-size:11px;opacity:.7;margin-left:8px">v81</span></nav></header>
 <main>
 <section id="v1"><p class="note" style="text-align:center;margin-top:20px">メーカーを選んでください</p><div class="tiles" id="tiles"></div></section>
 <section id="v2" hidden><div class="list" id="list"></div></section>
@@ -215,11 +216,26 @@ $('tiles').innerHTML=Object.entries(BR).map(([n,[c,j]])=>`<button class="tile ${
 $('tiles').onclick=e=>{const b=e.target.closest('[data-b]');if(b)location.hash='brand-'+b.dataset.b.toLowerCase()};
 $('list').onclick=e=>{const b=e.target.closest('[data-f]');if(b)location.hash='form-'+b.dataset.f};
 $('back').onclick=()=>{history.length>1?history.back():location.hash=''};
+/* 下書きの有無：様式ごとの下書き（njh_ha_drafts_v1）か、現在編集中の下書き（njh_ha_draft_v1）に中身があれば「あり」 */
+function hasHaDraft(id){
+  try{
+    const m=JSON.parse(ls.get('njh_ha_drafts_v1')||'{}')||{};
+    if(m[id])return true;
+    const d=JSON.parse(ls.get('njh_ha_draft_v1')||'null');
+    if(d&&d.formId===id){
+      const f=d.fields||{};
+      if(f.name||f.kana||f.age||f.note)return true;
+      const st=d.ST||{};
+      return Object.keys(st).some(k=>{const v=st[k];return Array.isArray(v)?v.length:!!v});
+    }
+  }catch(e){}
+  return false;
+}
 function route(){const h=location.hash.slice(1);let m;
  $('v1').hidden=$('v2').hidden=$('v3').hidden=true;$('back').hidden=!h;document.documentElement.style.setProperty('--g','#0a8f48');
  if(m=h.match(/^form-(\w+)$/)){const f=FORMS.find(x=>x.id===m[1]);if(f){openForm(f);return}}
  if(m=h.match(/^brand-(\w+)$/)){const n=Object.keys(BR).find(k=>k.toLowerCase()===m[1]);if(n){const c=BR[n];document.documentElement.style.setProperty('--g',c[2]);$('ttl').textContent=n+'（'+c[1]+'）';
-  $('list').innerHTML=FORMS.filter(f=>f.brand===n).map(f=>`<button class="item" data-f="${f.id}" style="border-left-color:${c[2]}"><span><b>${f.name}</b><small>${f.sub}</small></span><em>様式 ${f.ed}</em></button>`).join('')+(n==='Other'?`<a class="item" href="./202610_earmold_ordersheet.xlsx" style="border-left-color:#2e7d32;text-decoration:none"><span><b>イヤモールド注文書</b><small>Excelファイル</small></span><em>Excel</em></a>`:`<a class="item" href="./202604_ordersheet.xlsx" style="border-left-color:#2e7d32;text-decoration:none"><span><b>オーダーシート</b><small>Excelファイル（Beltone・Unitron共通）</small></span><em>Excel</em></a>`);$('v2').hidden=false;return}}
+  $('list').innerHTML=FORMS.filter(f=>f.brand===n).map(f=>`<button class="item" data-f="${f.id}" style="border-left-color:${c[2]}"><span><b>${f.name}</b><small>${f.sub}</small>${hasHaDraft(f.id)?'<i class="draft-badge">下書きあり</i>':''}</span><em>様式 ${f.ed}</em></button>`).join('')+(n==='Other'?`<a class="item" href="./202610_earmold_ordersheet.xlsx" style="border-left-color:#2e7d32;text-decoration:none"><span><b>イヤモールド注文書</b><small>Excelファイル</small></span><em>Excel</em></a>`:`<a class="item" href="./202604_ordersheet.xlsx" style="border-left-color:#2e7d32;text-decoration:none"><span><b>オーダーシート</b><small>Excelファイル（Beltone・Unitron共通）</small></span><em>Excel</em></a>`);$('v2').hidden=false;return}}
  $('ttl').textContent='NJH 補聴器 ご注文書 作成';$('v1').hidden=false}
 addEventListener('hashchange',route);
 /* ---------- form UI ---------- */

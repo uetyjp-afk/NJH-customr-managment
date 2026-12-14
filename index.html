@@ -1159,7 +1159,7 @@ img,canvas,table{max-width:100%}
     <div class="footer-note">
         リンク先：<a href="https://www.njha.co.jp/dealers/" target="_blank" rel="noopener">NJH 販売店向け資料ページ</a>
     </div>
-    <div style="text-align:center;font-size:11px;color:#8a97a5;padding:2px 0 6px">NJHシステム v106</div>
+    <div style="text-align:center;font-size:11px;color:#8a97a5;padding:2px 0 6px">NJHシステム v107</div>
 </div>
 
 <!-- パーツ注文リスト -->
@@ -3449,6 +3449,8 @@ function cFname() {
     });
     if (location.hash === '#repair') cEl('repair').scrollIntoView({ block: 'start' });
     window.addEventListener('hashchange', () => { if (location.hash === '#repair') cEl('repair').scrollIntoView({ block: 'start' }); });
+    /* 顧客管理の補聴器タブから器種名を引き継ぎ、検索済みの状態で修理可否チェックを開く */
+    try { const rq = localStorage.getItem('njh_rp_q'); if (rq) { localStorage.removeItem('njh_rp_q'); rpInput.value = rq; rpAutoBrand(); rpSearch(); cEl('repair').scrollIntoView({ block: 'start' }); } } catch (e) {}
 
     // Service Worker 登録（PWA化）
     if ('serviceWorker' in navigator) {

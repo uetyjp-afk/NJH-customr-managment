@@ -103,7 +103,7 @@ header h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @keyframes moldBlink{0%,100%{opacity:1}50%{opacity:.4}}
 .moldBack{display:block;width:100%;margin:8px 0;padding:11px 12px;border:2px solid #1d4e89;border-radius:10px;background:#fff;color:#1d4e89;font-size:15px;font-weight:700;cursor:pointer}
 </style></head><body>
-<header><button class="back" id="back" hidden>‹ 戻る</button><h1 id="ttl">NJH 補聴器 ご注文書 作成</h1><nav class="hnav"><button type="button" id="topNew" style="border:0;color:#fff;background:#a5813f;border-radius:14px;padding:6px 9px;font-size:12px;white-space:nowrap">＋ 新規注文（最初から）</button><a href="../index.html" style="background:#0a4630;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">🏠 ホームに戻る</a><a href="../customer.html" onclick="try{var c=new URLSearchParams(location.search).get('cid')||(typeof PRE!=='undefined'&&PRE?PRE.cid:null);if(c)localStorage.setItem('njh_open_cust',JSON.stringify({id:c,tab:'o'}))}catch(e){}" style="background:#0e6b47;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap;margin-left:8px">💾 顧客管理へ移動</a><a href="../index.html#cart" id="navParts">🔩 パーツ注文</a><a href="../index.html#repair">🔧 修理可否</a><span style="font-size:11px;opacity:.7;margin-left:8px">v87</span></nav></header>
+<header><button class="back" id="back" hidden>‹ 戻る</button><h1 id="ttl">NJH 補聴器 ご注文書 作成</h1><nav class="hnav"><button type="button" id="topNew" style="border:0;color:#fff;background:#a5813f;border-radius:14px;padding:6px 9px;font-size:12px;white-space:nowrap">＋ 新規注文（最初から）</button><a href="../index.html" style="background:#0a4630;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">🏠 ホームに戻る</a><a href="../customer.html" onclick="try{var c=new URLSearchParams(location.search).get('cid')||(typeof PRE!=='undefined'&&PRE?PRE.cid:null);if(c)localStorage.setItem('njh_open_cust',JSON.stringify({id:c,tab:'o'}))}catch(e){}" style="background:#0e6b47;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap;margin-left:8px">💾 顧客管理へ移動</a><a href="../index.html#cart" id="navParts">🔩 パーツ注文</a><a href="../index.html#repair">🔧 修理可否</a><span style="font-size:11px;opacity:.7;margin-left:8px">v88</span></nav></header>
 <main>
 <section id="v1"><p class="note" style="text-align:center;margin-top:20px">メーカーを選んでください</p><div class="tiles" id="tiles"></div><div class="tiles" style="margin-top:0"><a class="tile" href="./repair/index.html?form=repair" style="text-decoration:none;display:block;background:#0a4630"><b>🔧 修理依頼書</b><span>自動入力・2026年11月版（2611）<i id="repairDraftBadge" hidden style="font-style:normal;font-size:11px;font-weight:700;color:#7a5b00;background:#ffefc2;border:1px solid #e3c878;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap">下書きあり</i></span></a><a class="tile" href="./repair/index.html?form=loss" style="text-decoration:none;display:block;background:#1d4e89"><b>📄 紛失保証注文書</b><span>自動入力</span></a></div><script>try{var _rq=JSON.parse(localStorage.getItem('njh_req_v1')||'null');if(_rq&&_rq.repair&&((_rq.repair.kinds||[]).length||(_rq.repair.syms||[]).length||_rq.repair.comment||(_rq.common&&_rq.common.cust)))document.getElementById('repairDraftBadge').hidden=false}catch(e){}</script></section>
 <section id="v2" hidden><div class="list" id="list"></div></section>
@@ -235,6 +235,7 @@ function hasHaDraft(id){
 function route(){const h=location.hash.slice(1);let m;
  $('v1').hidden=$('v2').hidden=$('v3').hidden=true;$('back').hidden=!h;document.documentElement.style.setProperty('--g','#0a8f48');
  if(m=h.match(/^form-(\w+)$/)){const f=FORMS.find(x=>x.id===m[1]);if(f){openForm(f);return}}
+ try{sessionStorage.removeItem('njh_mold_carry')}catch(e){}
  if(m=h.match(/^brand-(\w+)$/)){const n=Object.keys(BR).find(k=>k.toLowerCase()===m[1]);if(n){const c=BR[n];document.documentElement.style.setProperty('--g',c[2]);$('ttl').textContent=n+'（'+c[1]+'）';
   $('list').innerHTML=(()=>{const fs=FORMS.filter(f=>f.brand===n);return fs.filter(f=>hasHaDraft(f.id)).concat(fs.filter(f=>!hasHaDraft(f.id)))})().map(f=>`<button class="item" data-f="${f.id}" style="border-left-color:${c[2]}"><span><b>${f.name}</b><small>${f.sub}</small>${hasHaDraft(f.id)?'<i class="draft-badge">下書きあり</i>':''}</span><em>様式 ${f.ed}</em></button>`).join('')+(n==='Other'?`<a class="item" href="./202610_earmold_ordersheet.xlsx" style="border-left-color:#2e7d32;text-decoration:none"><span><b>イヤモールド注文書</b><small>Excelファイル</small></span><em>Excel</em></a>`:`<a class="item" href="./202604_ordersheet.xlsx" style="border-left-color:#2e7d32;text-decoration:none"><span><b>オーダーシート</b><small>Excelファイル（Beltone・Unitron共通）</small></span><em>Excel</em></a>`);$('v2').hidden=false;return}}
  $('ttl').textContent='NJH 補聴器 ご注文書 作成';$('v1').hidden=false}
@@ -334,6 +335,15 @@ function openForm(f){
   if(usePre){PRE.done[f.id]=1;$('name').value=PRE.name;$('kana').value=PRE.kana;$('age').value=PRE.age;
   if(PRE.au&&(f.audio||f.autab)){const mp=s=>{const o={};Object.keys((f.audio||f.autab).x).forEach(fr=>{const v=s?s[fr]:'';if(v!==''&&v!=null)o[fr]=v});return o};ST.au={R:mp(PRE.au.ac&&PRE.au.ac.R),L:mp(PRE.au.ac&&PRE.au.ac.L)};ST.auBC={R:mp(PRE.au.bc&&PRE.au.bc.R),L:mp(PRE.au.bc&&PRE.au.bc.L)}}if(PRE.sex){ST.gender=PRE.sex;document.querySelectorAll('#gender input').forEach(i=>{i.checked=i.value===PRE.sex;i.dataset.on=i.checked?'1':''})}}
   FM.groups.forEach(g=>{if(g.auto&&showG(g)){ST[g.id+'R']=ST[g.id+'R']||g.auto;ST[g.id+'L']=ST[g.id+'L']||g.auto}});
+  // 補聴器注文書からの引き継ぎ（お客様名・フリガナ・年齢・機種名）。空欄の項目だけ補完し、下書き・顧客管理経由の入力は上書きしない
+  try{const mc=JSON.parse(sessionStorage.getItem('njh_mold_carry')||'null');
+    if(mc&&(f.mold||f.emold)&&mc.to===f.id&&Date.now()-(mc.ts||0)<1800000){sessionStorage.removeItem('njh_mold_carry');
+      if(!$('name').value&&mc.name)$('name').value=mc.name;
+      if(!$('kana').value&&mc.kana)$('kana').value=mc.kana;
+      if(!$('age').value&&mc.age)$('age').value=mc.age;
+      if(mc.model&&f.groups.some(g=>g.id==='model'&&g.t==='txt')){(mc.ears==='R'?['R']:mc.ears==='L'?['L']:['R','L']).forEach(e=>{if(!ST['model'+e])ST['model'+e]=mc.model})}
+    }else if(mc&&!(f.mold||f.emold)){sessionStorage.removeItem('njh_mold_carry')}
+  }catch(e){}
   $('fax').closest('div').style.display=(f.mold||f.emold)?'none':'';$('age').closest('.row').style.display=f.mold?'none':'';buildAu();
   ready=false;cv.width=f.size[0];cv.height=f.size[1];IMG=new Image();IMG.onload=()=>{ready=true;refresh();upd();saveHaDraft();try{dbBase()}catch(e){}if(VIEWOPEN)applyView()};IMG.src=BGMAP[f.id];$('v3').hidden=false;window.scrollTo(0,0)
 }
@@ -605,8 +615,10 @@ function bothState(){
   if(h)h.textContent=m;
 }
 function haSync(){bothState();moldBothState();try{dbBtnState()}catch(e){}clearTimeout(snapT);snapT=setTimeout(snapHa,800)}
-function openMoldForm(){if(!FM||FM.mold)return;const t=FM.brand==='Beltone'?'bel_mold':FM.brand==='Unitron'?'uni_mold':null;if(!t)return;saveHaDraft();try{sessionStorage.setItem('njh_mold_from',FM.id)}catch(e){}location.hash='form-'+t}
-function openEarMold(){if(!FM||FM.emold)return;saveHaDraft();try{sessionStorage.setItem('njh_mold_from',FM.id)}catch(e){}location.hash='form-ear_mold'}
+/* 補聴器注文書→モールド注文書へ、お客様名・フリガナ・年齢・機種名を引き継ぐ（モールド側が空欄のときだけ補完し、既存の下書き入力は上書きしない） */
+function moldCarrySet(t){try{const bm=buildModel(FM,ST);sessionStorage.setItem('njh_mold_carry',JSON.stringify({to:t,name:$('name').value,kana:$('kana').value,age:$('age').value,model:bm.model||'',ears:bm.ears||'B',ts:Date.now()}))}catch(e){}}
+function openMoldForm(){if(!FM||FM.mold)return;const t=FM.brand==='Beltone'?'bel_mold':FM.brand==='Unitron'?'uni_mold':null;if(!t)return;saveHaDraft();try{sessionStorage.setItem('njh_mold_from',FM.id)}catch(e){}moldCarrySet(t);location.hash='form-'+t}
+function openEarMold(){if(!FM||FM.emold)return;saveHaDraft();try{sessionStorage.setItem('njh_mold_from',FM.id)}catch(e){}moldCarrySet('ear_mold');location.hash='form-ear_mold'}
 function backFromMold(){let from=null;try{from=sessionStorage.getItem('njh_mold_from')}catch(e){}if(from)location.hash='form-'+from}
 async function idbGet(k){const d=await idbOpen();return new Promise((res,rej)=>{const t=d.transaction('kv','readonly');const rq=t.objectStore('kv').get(k);rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>rej(rq.error)})}
 async function moldBothState(){const b=$('bMold'),h=$('moldHint');if(!b)return;const rel=!!FM&&(!!FM.mold||!!FM.emold||FM.brand==='Beltone'||FM.brand==='Unitron');b.style.display=rel?'':'none';if(h)h.style.display=rel?'':'none';if(!rel)return;let other=null;try{other=await idbGet((FM.mold||FM.emold)?'ha_pdf':'mold_pdf');if(!other&&!FM.mold&&!FM.emold)other=await idbGet('emold_pdf')}catch(e){}const ok=HA_OK&&!!other;b.disabled=!ok;let m='';if(!HA_OK)m='この注文書の必須項目を入力すると押せます';else if(!other)m=(FM.mold||FM.emold)?'補聴器の注文書が未入力です（戻って入力してください）':'モールド注文書が未入力です（モールドを選ぶと開くボタンが出ます）';if(h)h.textContent=m}

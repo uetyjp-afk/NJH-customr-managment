@@ -1,5 +1,6 @@
 // Service Worker for NJH 業務アシスト
-const CACHE_NAME = 'njh-assist-v185';
+const CACHE_NAME = 'njh-ed1-v186';
+const CACHE_PREFIX = 'njh-ed1-';
 const ASSETS = [
   './',
   './index.html',
@@ -25,7 +26,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
       return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key))
       );
     })
   );

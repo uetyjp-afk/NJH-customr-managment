@@ -1,5 +1,5 @@
 // Service Worker for NJH 業務アシスト
-const CACHE_NAME = 'njh-ed1-v187';
+const CACHE_NAME = 'njh-ed1-v188';
 const CACHE_PREFIX = 'njh-ed1-';
 const ASSETS = [
   './',
